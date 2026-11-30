@@ -2,9 +2,9 @@
 
 public class WayPointsSetting : MonoBehaviour
 {
-    [SerializeField] private GameObject _nextPoint;
+    [SerializeField] private WayPointsSetting _nextPoint;
 
-    public GameObject GetNextWaypoint()
+    public WayPointsSetting GetNextWaypoint()
     {
         return _nextPoint;
     }

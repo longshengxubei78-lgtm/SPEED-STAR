@@ -1,8 +1,10 @@
 using UnityEngine;
+using UnityEngine.UIElements;
 public class BarrelRoll
 {
     private Rigidbody _carRgidbody = default;
     private GroundInfo _groundInfo = default;
+    private float thresholdDegPerSec = 10f;
     public BarrelRoll(Rigidbody carRgidbody,GroundInfo groundInfo)
     {
         _carRgidbody = carRgidbody;
@@ -16,7 +18,14 @@ public class BarrelRoll
         //}
         //float landingTime = GetLandingTime(_groundInfo.groundDistance);
         //bool shouldRoll = RollJudgement(landingTime);
-        Roll();
+        Vector3 localAngularVel = _carRgidbody.transform.InverseTransformDirection(_carRgidbody.angularVelocity);
+        float zSpeedDeg = localAngularVel.z * Mathf.Rad2Deg;
+
+        // 左右どちらの回転でも判定できるよう絶対値で比較
+        if (Mathf.Abs(zSpeedDeg) >= thresholdDegPerSec)
+        {
+            Roll();
+        }
     }
     public void FixedTick()
     {
