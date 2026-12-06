@@ -5695,12 +5695,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CPUController
   _currentState: 0
-  _maxSpeed: 100
-  _moveForce: 2000
   _myRigidbody: {fileID: 7724649756013340119}
   _roadLayer:
     serializedVersion: 2
     m_Bits: 384
+  _wallLayer:
+    serializedVersion: 2
+    m_Bits: 64
+  _moveParameters: {fileID: 11400000, guid: dba7e3faf7f7420499fb40de1f7495ea, type: 2}
   _hoverAnchors:
   - {fileID: 5303454689218540769}
   - {fileID: 6109150586661065429}
@@ -5708,7 +5710,7 @@ MonoBehaviour:
   - {fileID: 35294625940199564}
   _hoverHeight: 0.45
   _cpuData: {fileID: 11400000, guid: 8562d1bcca1bcfd4e81389a5c877df5c, type: 2}
-  _firstWayPoint: {fileID: 0}
+  _currentWayPoint: {fileID: 0}
 --- !u!1 &4818347643621175690
 GameObject:
   m_ObjectHideFlags: 0

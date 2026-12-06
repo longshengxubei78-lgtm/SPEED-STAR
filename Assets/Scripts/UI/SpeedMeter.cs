@@ -16,7 +16,7 @@ public class SpeedMeter : MonoBehaviour
     }
     public void SetMeterValue(float speedValue)
     {
-        speedValue *= 3.6f;
+        speedValue *= 2.6f;
         speedValue = Mathf.FloorToInt(speedValue);
         _speedMeter.text = speedValue.ToString()+"/kmh";
     }

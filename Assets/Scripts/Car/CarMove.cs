@@ -7,25 +7,19 @@ public class CarMove
     private readonly Transform _transform;
     private readonly SlopeDriveForceModifier _uphillDeceleration;
 
+
+
     // ===== 走行パラメータ =====
-    private readonly float _moveForce;
-    private readonly float _maxSpeed;
-    private readonly float _rotateSpeed = 35f;
-    private readonly float _sideDecelerationRate = 0.55f;
-    private readonly float _driftDecelerationRate = 0.99f;
-    private readonly float _driftTurnMultiplier = 1.5f;
-
-
+    private readonly CarMoveParameters _parameters;
 
     private Vector3 _groundNormal = Vector3.up;
 
 
-    public CarMove(Rigidbody rb, Transform myTransform, float moveForce, float maxSpeed)
+    public CarMove(Rigidbody rb, Transform myTransform, CarMoveParameters parameters)
     {
         _rigidbody = rb;
         _transform = myTransform;
-        _moveForce = moveForce;
-        _maxSpeed = maxSpeed;
+        _parameters = parameters;
 
         _uphillDeceleration = new SlopeDriveForceModifier();
     }
@@ -43,6 +37,8 @@ public class CarMove
         }
         LimitHorizontalSpeed(_rigidbody.linearVelocity);
         ReduceSidewaysVelocity(_rigidbody.linearVelocity);
+
+        ApplyDeceleration();
     }
 
     // ドリフト走行
@@ -53,10 +49,12 @@ public class CarMove
         Accelerate(input.vertical);
         if (input.vertical != 0 || input.horizontal != 0)
         {
-            Turn(input.horizontal, Mathf.Abs(input.horizontal) * _driftTurnMultiplier);
+            Turn(input.horizontal, Mathf.Abs(input.horizontal) * _parameters.DriftTurnMultiplier);
         }
         LimitHorizontalSpeed(_rigidbody.linearVelocity);
         ReduceSidewaysVelocity(_rigidbody.linearVelocity);
+     
+        ApplyDeceleration();
     }
 
     private void CheckGround(Vector3 targetNormal)
@@ -66,10 +64,10 @@ public class CarMove
 
     private void Accelerate(float input)
     {
-        float force = _uphillDeceleration.CalculateDecelerationRate(_transform) * _moveForce * input;
+        float force = _uphillDeceleration.CalculateDecelerationRate(_transform) * _parameters.DriveForce * input;
 
         // 速度が上がるほど加速を弱める
-        if (_rigidbody.linearVelocity.magnitude / _maxSpeed > 0.5f)
+        if (_rigidbody.linearVelocity.magnitude / _parameters.MaxSpeed > 0.5f)
         {
             force *= 0.7f;
         }
@@ -80,7 +78,7 @@ public class CarMove
 
     private void Turn(float horizontal, float multiplier)
     {
-        float angle = horizontal * _rotateSpeed * Time.fixedDeltaTime * multiplier;
+        float angle = horizontal * _parameters.TurnSpeed * Time.fixedDeltaTime * multiplier;
         _rigidbody.MoveRotation(_rigidbody.rotation * Quaternion.Euler(0f, angle, 0f));
     }
 
@@ -90,16 +88,16 @@ public class CarMove
     private void ApplyDriftDeceleration()
     {
         Vector3 v = _rigidbody.linearVelocity;
-        Vector3 horizontal = new Vector3(v.x, 0f, v.z) * _driftDecelerationRate;
+        Vector3 horizontal = new Vector3(v.x, 0f, v.z) * _parameters.DriftVelocityKeepRate;
         _rigidbody.linearVelocity = new Vector3(horizontal.x, v.y, horizontal.z);
     }
 
-   /// <summary>
-   /// 速度制限(水平のみ)
-   /// </summary>
+    /// <summary>
+    /// 速度制限(水平のみ)
+    /// </summary>
     private void LimitHorizontalSpeed(Vector3 linearVelocity)
     {
-        Vector3 horizontal = Vector3.ClampMagnitude(new Vector3(linearVelocity.x, 0f, linearVelocity.z), _maxSpeed);
+        Vector3 horizontal = Vector3.ClampMagnitude(new Vector3(linearVelocity.x, 0f, linearVelocity.z), _parameters.MaxSpeed);
         _rigidbody.linearVelocity = new Vector3(horizontal.x, linearVelocity.y, horizontal.z);
     }
 
@@ -112,7 +110,13 @@ public class CarMove
         Vector3 right = Vector3.ProjectOnPlane(_transform.right, _groundNormal).normalized;
         float sidewaysSpeed = Vector3.Dot(linearVelocity, right);
 
-        float keep = Mathf.Pow(_sideDecelerationRate, Time.fixedDeltaTime * 60f);
+        float keep = Mathf.Pow(_parameters.SidewaysVelocityKeepRate, Time.fixedDeltaTime * 60f);
         _rigidbody.linearVelocity = linearVelocity - right * sidewaysSpeed * (1f - keep);
+    }
+
+    private void ApplyDeceleration()
+    {
+        float deceleration = _parameters.DecelerationRate;
+        _rigidbody.AddForce(-_rigidbody.linearVelocity * deceleration, ForceMode.Acceleration);
     }
 }

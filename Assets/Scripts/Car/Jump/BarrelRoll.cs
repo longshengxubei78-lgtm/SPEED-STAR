@@ -4,7 +4,7 @@ public class BarrelRoll
 {
     private Rigidbody _carRgidbody = default;
     private GroundInfo _groundInfo = default;
-    private float thresholdDegPerSec = 10f;
+    private float thresholdDegPerSec = 45f;
     public BarrelRoll(Rigidbody carRgidbody,GroundInfo groundInfo)
     {
         _carRgidbody = carRgidbody;
@@ -20,24 +20,24 @@ public class BarrelRoll
         //bool shouldRoll = RollJudgement(landingTime);
         Vector3 localAngularVel = _carRgidbody.transform.InverseTransformDirection(_carRgidbody.angularVelocity);
         float zSpeedDeg = localAngularVel.z * Mathf.Rad2Deg;
-
+        Debug.Log($"zSpeedDeg: {zSpeedDeg}");
         // 左右どちらの回転でも判定できるよう絶対値で比較
         if (Mathf.Abs(zSpeedDeg) >= thresholdDegPerSec)
         {
-            Roll();
+            Roll(200000f);
         }
     }
     public void FixedTick()
     {
-        Roll();
+        Roll(2000f);
     }
     private void BarrelRollEnd()
     {
 
     }
-    private void Roll()
+    private void Roll(float torque)
     {
-        _carRgidbody.AddTorque(_carRgidbody.transform.forward * 200000f, ForceMode.Force);
+        _carRgidbody.AddTorque(_carRgidbody.transform.forward * torque, ForceMode.Force);
     }
     private float GetLandingTime(float fallHeight)
     {

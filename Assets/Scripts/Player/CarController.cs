@@ -12,12 +12,10 @@ public class CarController : MonoBehaviour, IPlayerData
 {
     public CarState _currentState = CarState.Idle;
 
-    [SerializeField] private float _maxSpeed = 0.0f;
-    [SerializeField] private float _moveForce = 0.0f;
     [SerializeField] private Rigidbody _myRigidbody = default;
     [SerializeField] private PlayerInput playerInput = default;
     [SerializeField] private LayerMask _roadLayer = default;
-
+    [SerializeField] private CarMoveParameters _moveParameters = default;
     private InputReader _inputReader;
 
     // readonly を外し、Awake で代入する
@@ -46,7 +44,7 @@ public class CarController : MonoBehaviour, IPlayerData
         _onStateChange = new Publisher<CarState, CarState>();
         _inputReader = new InputReader(playerInput);
         _groundDetector = new GroundDetector(transform , _roadLayer);
-        _driver = new CarMove(_myRigidbody, transform, _moveForce, _maxSpeed);
+        _driver = new CarMove(_myRigidbody, transform, _moveParameters);
         _hover = new CarHover(_myRigidbody, transform, _hoverAnchors, _roadLayer, _hoverHeight);
         _barrelRoll = new BarrelRoll(_myRigidbody, _groundDetector.GetGroundInfo());
     }

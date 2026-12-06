@@ -6,11 +6,10 @@ public class CPUController : MonoBehaviour
 {
     public CarState _currentState = CarState.Idle;
 
-    [SerializeField] private float _maxSpeed = 0.0f;
-    [SerializeField] private float _moveForce = 0.0f;
     [SerializeField] private Rigidbody _myRigidbody = default;
     [SerializeField] private LayerMask _roadLayer = default;
     [SerializeField] private LayerMask _wallLayer = default;
+    [SerializeField] private CarMoveParameters _moveParameters = default;
 
     private CPUDrivingController _drivingController;
     private CarMove _driver;
@@ -23,13 +22,13 @@ public class CPUController : MonoBehaviour
     [SerializeField] private float _hoverHeight = 0.45f;
     private BarrelRoll _barrelRoll = default;
     [SerializeField] private CPUData _cpuData = default;
-    [SerializeField] private WayPointsSetting _currentWayPoint = default;
+    [SerializeField] private WayPointNode _currentWayPoint = default;
 
     private void Awake()
     {
-        _drivingController = new CPUDrivingController(transform, _cpuData, _currentWayPoint, _wallLayer);
+        _drivingController = new CPUDrivingController(transform, _myRigidbody, _moveParameters, _cpuData, _currentWayPoint, _wallLayer);
         _groundDetector = new GroundDetector(transform, _roadLayer);
-        _driver = new CarMove(_myRigidbody, transform, _moveForce, _maxSpeed);
+        _driver = new CarMove(_myRigidbody, transform, _moveParameters);
         _hover = new CarHover(_myRigidbody, transform, _hoverAnchors, _roadLayer, _hoverHeight);
         _barrelRoll = new BarrelRoll(_myRigidbody, _groundDetector.GetGroundInfo());
     }
