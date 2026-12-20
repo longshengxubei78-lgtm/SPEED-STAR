@@ -16,9 +16,28 @@ MonoBehaviour:
   _maxSteeringAngle: 90
   _wallSideOffset: 3
   _wallOriginHeight: 0.5
-  _wallBoxHalfExtents: {x: 0.5, y: 0.5, z: 2}
-  _wallSearchDistance: 10
+  _wallBoxHalfExtents: {x: 10, y: 0.5, z: 2}
+  _wallSearchDistance: 5
   _wallAvoidWeight: 1
+  _wallLookAheadTime: 0.5
   _forwardSearchDistance: 100
   _brakeMargin: 5
   _brakeEfficiency: 0.7
+  minBrakeSpeed: 1
+  coastRatio: 0.7
+  _curveLookAheadMin: 15
+  _curveLookAheadTime: 1.5
+  _steerFullAngle: 10
+  _driftAngle: 40
+  _driftExitAngle: 25
+  _driftMinSpeed: 5
+  _usePaceControl: 1
+  _paceMinRatio: 0.86
+  _paceMaxRatio: 2
+  _paceGapRange: 50
+  _paceTargetGap: 0
+  _paceSpacing: 8
+  _paceMinSpeed: 15
+  _paceSpeedChangeRate: 15
+  _throttleBand: 4
+  _overspeedBrakeBand: 3

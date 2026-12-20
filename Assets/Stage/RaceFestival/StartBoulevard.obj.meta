@@ -1,0 +1,21 @@
+fileFormatVersion: 2
+guid: 9b3106ddcc8b41c79043805937cb4701
+ModelImporter:
+  serializedVersion: 24200
+  internalIDToNameTable: []
+  externalObjects: {}
+  materials:
+    materialImportMode: 0
+  meshes:
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useFileUnits: 0
+    fileIdsGeneration: 1
+    useFileScale: 0
+    weldVertices: 1
+    importVisibility: 1
+  tangentSpace:
+    normalImportMode: 1
+    tangentImportMode: 3
+  animationType: 0

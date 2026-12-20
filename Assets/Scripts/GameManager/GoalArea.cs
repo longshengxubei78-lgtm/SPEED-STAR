@@ -4,7 +4,7 @@ using UnityEngine;
 public class GoalArea : MonoBehaviour
 {
     [SerializeField] private RaceFlowManager _raceFlowManager = default;
-
+    [SerializeField] private WayPointNode _goalNode;
     private int _cpuFinishCount;
 
     private readonly HashSet<CPUController> _finishedCPUs
@@ -14,7 +14,8 @@ public class GoalArea : MonoBehaviour
     {
         CPUController cpu =　other.GetComponentInParent<CPUController>();
 
-        if (cpu != null)
+        
+        if (cpu != null && cpu.CurrentWayPoint == _goalNode)
         {
             if (_finishedCPUs.Add(cpu))
             {
@@ -26,9 +27,10 @@ public class GoalArea : MonoBehaviour
 
         CarController player =
             other.GetComponentInParent<CarController>();
-
-        if (player == null)
+        if (player == null || player.CurrentWayPoint != _goalNode)
+        {
             return;
+        }
         int playerRank = _cpuFinishCount + 1;
 
         _raceFlowManager.FinishRace(playerRank);

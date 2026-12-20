@@ -12,6 +12,9 @@ public class CameraShake : MonoBehaviour
     [SerializeField] private LayerMask _wallLayer;
 
     private Coroutine _shakeCoroutine;
+
+    public CinemachineCamera ChaseCamera => _shake != null ? _shake.GetComponent<CinemachineCamera>() : null;
+
     private void OnCollisionEnter(Collision collision)
     {
         if (((1 << collision.gameObject.layer) & _wallLayer.value) != 0)

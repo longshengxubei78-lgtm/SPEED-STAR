@@ -14,7 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CarMoveParameters
   _driveForce: 3000
   _maxSpeed: 120
-  _turnSpeed: 40
-  _driftTurnMultiplier: 1.5
+  _turnSpeed: 25
+  _driftTurnMultiplier: 2
   _sidewaysVelocityKeepRate: 0.975
-  _driftVelocityKeepRate: 0.978
+  _driftVelocityKeepRate: 0.998
+  _decelerationRate: 0.3
+  _minTurnSpeed: 10

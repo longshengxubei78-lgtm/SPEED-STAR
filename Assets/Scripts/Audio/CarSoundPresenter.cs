@@ -2,20 +2,15 @@ using System;
 using XqLua;
 using XqLua.Extension;
 
-public class CarSoundPresenter :IDisposable
+public class CarSoundPresenter 
 {
     private SoundBank _bank;
-    private IPlayerData _playerStatus;
-    private Disposables _disposables;
-    public CarSoundPresenter(IPlayerData playerStatus ,SoundBank soundBank)
+    public CarSoundPresenter(SoundBank soundBank)
     {
         _bank = soundBank;
-        _playerStatus = playerStatus;
-        _disposables = new Disposables();
-        _playerStatus._onStateChanged.Subscribe(OnDriftChanged).AddTo(_disposables);
     }
 
-    private void OnDriftChanged(CarState oldCarState, CarState newCarState)
+    public void OnDriftChanged(CarState oldCarState, CarState newCarState)
     {
         if(newCarState == CarState.Drift)
         {
@@ -26,10 +21,7 @@ public class CarSoundPresenter :IDisposable
             StopSound("Drift");
         }
     }
-    public void Dispose()
-    {
-        _disposables.Dispose();
-    }
+
     public void PlaySound(string soundName)
     {
         _bank.Play(soundName);

@@ -5521,7 +5521,6 @@ GameObject:
   - component: {fileID: 5420244015994865702}
   - component: {fileID: 7724649756013340119}
   - component: {fileID: 3721446201306674468}
-  - component: {fileID: 6796116997185394083}
   - component: {fileID: 6165101468611933548}
   m_Layer: 8
   m_Name: CPU
@@ -5666,22 +5665,6 @@ MonoBehaviour:
   m_DefaultActionMap: Move
   m_SplitScreenIndex: -1
   m_Camera: {fileID: 0}
---- !u!114 &6796116997185394083
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4711468287615515396}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 93048da8ea56dc04091b310810d1074e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CarSpinAction
-  _playerInput: {fileID: 3721446201306674468}
-  _myRigidbody: {fileID: 7724649756013340119}
-  _spinInputWindow: 0.5
-  _spinDuration: 0.6
 --- !u!114 &6165101468611933548
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5703,6 +5686,8 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 64
   _moveParameters: {fileID: 11400000, guid: dba7e3faf7f7420499fb40de1f7495ea, type: 2}
+  _barrelRollParameters: {fileID: 11400000, guid: 21d316eab9564b93bcd11fae44d82c59, type: 2}
+  _playerRigidBody: {fileID: 0}
   _hoverAnchors:
   - {fileID: 5303454689218540769}
   - {fileID: 6109150586661065429}
@@ -5710,7 +5695,7 @@ MonoBehaviour:
   - {fileID: 35294625940199564}
   _hoverHeight: 0.45
   _cpuData: {fileID: 11400000, guid: 8562d1bcca1bcfd4e81389a5c877df5c, type: 2}
-  _currentWayPoint: {fileID: 0}
+  _firstWayPoint: {fileID: 0}
 --- !u!1 &4818347643621175690
 GameObject:
   m_ObjectHideFlags: 0

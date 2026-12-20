@@ -26,6 +26,8 @@ public class CarMoveParameters : ScriptableObject
 
     [Tooltip("減速率")]
     [SerializeField] private float _decelerationRate = 0.5f;
+    [Tooltip("どのくらいの速度で曲がらなくなるか")]
+    [SerializeField] private float _minTurnSpeed = 5f;
 
     public float DriveForce => _driveForce;
     public float MaxSpeed => _maxSpeed;
@@ -34,4 +36,5 @@ public class CarMoveParameters : ScriptableObject
     public float SidewaysVelocityKeepRate => _sidewaysVelocityKeepRate;
     public float DriftVelocityKeepRate => _driftVelocityKeepRate;
     public float DecelerationRate => _decelerationRate;
+    public float MinTurnSpeed => _minTurnSpeed;
 }

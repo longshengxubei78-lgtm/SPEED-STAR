@@ -60,7 +60,7 @@ MonoBehaviour:
     LookAtTarget: {fileID: 0}
     CustomLookAtTarget: 0
   Lens:
-    FieldOfView: 40
+    FieldOfView: 43
     OrthographicSize: 10
     NearClipPlane: 0.1
     FarClipPlane: 5000
@@ -92,12 +92,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   TrackerSettings:
-    BindingMode: 2
-    PositionDamping: {x: 0.2, y: 0, z: 0.2}
+    BindingMode: 1
+    PositionDamping: {x: 0.06, y: 0.16, z: 0.015}
     AngularDampingMode: 0
-    RotationDamping: {x: 1, y: 1, z: 1}
+    RotationDamping: {x: 0, y: 0.17, z: 0}
     QuaternionDamping: 1
-  FollowOffset: {x: 0, y: 2.33, z: -6.21}
+  FollowOffset: {x: 0, y: 2.55, z: -6.55}
 --- !u!114 &929416589893895614
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -111,7 +111,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Composition:
-    ScreenPosition: {x: 0.01462543, y: 0.32}
+    ScreenPosition: {x: 0, y: 0.23}
     DeadZone:
       Enabled: 0
       Size: {x: 0.2, y: 0.2}
@@ -120,8 +120,8 @@ MonoBehaviour:
       Size: {x: 0.8, y: 0.8}
       Offset: {x: 0, y: 0}
   CenterOnActivate: 1
-  TargetOffset: {x: 0, y: 0, z: 0}
-  Damping: {x: 0, y: 0}
+  TargetOffset: {x: 0, y: -0.15, z: 0}
+  Damping: {x: 0.045, y: 0.085}
   Lookahead:
     Enabled: 0
     Time: 0
@@ -141,8 +141,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   NoiseProfile: {fileID: 11400000, guid: 69ce8388f6785dd4c8c39915efece2f4, type: 2}
   PivotOffset: {x: 0, y: 0, z: 0}
-  AmplitudeGain: 1
-  FrequencyGain: 1
+  AmplitudeGain: 0
+  FrequencyGain: 0
   m_NoiseOffsets: {x: 0, y: 0, z: 0}
 --- !u!114 &5229136765142932087
 MonoBehaviour:

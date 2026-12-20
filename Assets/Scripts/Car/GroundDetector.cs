@@ -24,8 +24,8 @@ public class GroundDetector
     private Vector3 CheckGroundNormal()
     {
         bool _isGrounded = Physics.Raycast(
-            _carTransform.position, -_carTransform.up, out RaycastHit hit,
-             _groundMask);
+             _carTransform.position, -_carTransform.up, out RaycastHit hit,
+             Mathf.Infinity, _groundMask);
 
         Vector3 targetNormal = Vector3.up;
         if (_isGrounded)
@@ -39,7 +39,7 @@ public class GroundDetector
     {
         bool _isGrounded = Physics.Raycast(
             _carTransform.position, Vector3.down, out RaycastHit hit,
-            _groundMask);
+            Mathf.Infinity, _groundMask);
 
         float targetDistance = _groundRayLength;
         if (!_isGrounded)

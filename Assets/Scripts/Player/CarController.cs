@@ -1,60 +1,90 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 using XqLua;
 
-public enum CarState {
-    Idle, 
-    Move, 
-    Drift,
-    Air 
-}
-public class CarController : MonoBehaviour, IPlayerData
+public enum CarState
 {
-    public CarState _currentState = CarState.Idle;
+    Idle,
+    Move,
+    Drift,
+    Air
+}
 
+public class CarController : MonoBehaviour, IKillable
+{
+    private const float StopSpeedThreshold = 0.1f;
+    private const float InputThreshold = 0.01f;
+
+    [Header("参照")]
     [SerializeField] private Rigidbody _myRigidbody = default;
-    [SerializeField] private PlayerInput playerInput = default;
+    [FormerlySerializedAs("playerInput")]
+    [SerializeField] private PlayerInput _playerInput = default;
+    [SerializeField] private Transform _cameraTarget = default;
+    [SerializeField] private WayPointNode _firstWayPoint = default;
+
+    [Header("走行")]
     [SerializeField] private LayerMask _roadLayer = default;
     [SerializeField] private CarMoveParameters _moveParameters = default;
-    private InputReader _inputReader;
+    [SerializeField] private BarrelRollParameters _barrelRollParameters = default;
 
-    // readonly を外し、Awake で代入する
-    private CarMove _driver;
-    private GroundDetector _groundDetector;
-
-    private const float _stopSpeedThreshold = 0.1f;
-    public const float _inputThreshold = 0.01f;
-    //IPlayerStatusの実装
-    public float CurrentSpeed => _myRigidbody.linearVelocity.magnitude;
-    public Transform _playerTransform => transform;
-    public InputInfo _inputInfo => _inputReader.GetInputInfo();
-    private Publisher<CarState, CarState> _onStateChange
-        = new Publisher<CarState, CarState>();
-
-    public IPublisher<CarState, CarState> _onStateChanged
-        => _onStateChange;
-
+    [Header("ホバー")]
     [SerializeField] private Transform[] _hoverAnchors = default; // 4隅を割り当てる
-    private CarHover _hover; 
     [SerializeField] private float _hoverHeight = 0.45f;
-    private BarrelRoll _barrelRoll = default;
+
+    private InputReader _inputReader;
+    private GroundDetector _groundDetector;
+    private CarMove _carMove;
+    private CarHover _hover;
+    private BarrelRoll _barrelRoll;
+    private NextWaypointSelector _waypointSelector;
+    public WayPointNode CurrentWayPoint => _waypointSelector.CurrentWayPoint;
+
+    private CarRespawn _respawn;
+    private CameraTargetFollower _cameraTargetFollower;
+
+    private CarState _currentState = CarState.Idle;
+    private float _lastHorizontalInput;
+    private readonly Publisher<CarState, CarState> _onStateChanged = new Publisher<CarState, CarState>();
+
+    public CarState CurrentState => _currentState;
+    public IPublisher<CarState, CarState> OnStateChanged => _onStateChanged;
+    public float CurrentSpeed => _myRigidbody.linearVelocity.magnitude;
+    public float MaxSpeed => _moveParameters.MaxSpeed;
 
     private void Awake()
     {
-        _onStateChange = new Publisher<CarState, CarState>();
-        _inputReader = new InputReader(playerInput);
-        _groundDetector = new GroundDetector(transform , _roadLayer);
-        _driver = new CarMove(_myRigidbody, transform, _moveParameters);
+        _inputReader = new InputReader(_playerInput);
+        _groundDetector = new GroundDetector(transform, _roadLayer);
+        _carMove = new CarMove(_myRigidbody, transform, _moveParameters);
         _hover = new CarHover(_myRigidbody, transform, _hoverAnchors, _roadLayer, _hoverHeight);
-        _barrelRoll = new BarrelRoll(_myRigidbody, _groundDetector.GetGroundInfo());
+        _barrelRoll = new BarrelRoll(_myRigidbody, _barrelRollParameters);
+        _waypointSelector = new NextWaypointSelector(_firstWayPoint);
+        _respawn = new CarRespawn(_myRigidbody);
+        _cameraTargetFollower = new CameraTargetFollower(_myRigidbody, _cameraTarget);
+        _cameraTargetFollower.SnapToCar();
     }
-    //フックが必要ならステートパターン
+
+    // フックが必要になったらステートパターンを検討
     public void FixedTick()
     {
-        GroundInfo groundInfo = _groundDetector.GetGroundInfo();
-        InputInfo inputInfo = _inputReader.GetInputInfo();
+        GroundInfo ground = _groundDetector.GetGroundInfo();
+        InputInfo input = _inputReader.GetInputInfo();
+        _lastHorizontalInput = input.horizontal;
 
-        FixedTick(groundInfo, inputInfo);
+        CarState next = EvaluateNextState(ground, input, CurrentSpeed);
+        if (next != _currentState)
+        {
+            SwitchState(next);
+        }
+
+        UpdateMovement(ground, input);
+    }
+
+    // カメラは描画フレームごとに動かす
+    private void LateUpdate()
+    {
+        _cameraTargetFollower.Follow(_lastHorizontalInput, _currentState, Time.deltaTime);
     }
 
     private CarState EvaluateNextState(GroundInfo ground, InputInfo input, float speed)
@@ -63,21 +93,9 @@ public class CarController : MonoBehaviour, IPlayerData
         {
             return CarState.Air;
         }
-        bool hasMoveInput = false;
-        if (Mathf.Abs(input.vertical) > _inputThreshold)
-        {
-            hasMoveInput = true;
-        }
 
-        bool isMoving;
-        if (speed > _stopSpeedThreshold)
-        {
-            isMoving = true;
-        }
-        else
-        {
-            isMoving = false;
-        }
+        bool hasMoveInput = Mathf.Abs(input.vertical) > InputThreshold;
+        bool isMoving = speed > StopSpeedThreshold;
 
         if (!hasMoveInput && !isMoving)
         {
@@ -91,16 +109,9 @@ public class CarController : MonoBehaviour, IPlayerData
 
         return CarState.Move;
     }
-    private void FixedTick(GroundInfo groundInfo, InputInfo inputInfo)
+
+    private void UpdateMovement(GroundInfo ground, InputInfo input)
     {
-        float currentSpeed = CurrentSpeed; 
-        CarState next = EvaluateNextState(groundInfo, inputInfo, CurrentSpeed);
-        if (next != _currentState)
-        {
-            SwitchState(next);
-        }
-
-
         switch (_currentState)
         {
             case CarState.Idle:
@@ -109,55 +120,40 @@ public class CarController : MonoBehaviour, IPlayerData
 
             case CarState.Move:
                 _hover.FixedUpdate();
-                _driver.DriveUpdate(inputInfo, groundInfo);
+                _carMove.DriveUpdate(input, ground);
+                _waypointSelector.UpdateCurrentWayPoint(transform);
                 break;
 
             case CarState.Drift:
                 _hover.FixedUpdate();
-                _driver.DriftUpdate(inputInfo, groundInfo);
+                _carMove.DriftUpdate(input, ground);
+                _waypointSelector.UpdateCurrentWayPoint(transform);
                 break;
 
             case CarState.Air:
+                _barrelRoll.FixedTick();
                 break;
         }
     }
+
     private void SwitchState(CarState newState)
     {
         CarState oldState = _currentState;
-        Exit();
         _currentState = newState;
-        Enter();
-        _onStateChange.Invoke(oldState, newState);
-    }
-    private void Enter()
-    {
-        switch (_currentState)
+
+        // 状態に入ったときの処理。必要な状態だけ書く
+        if (newState == CarState.Air)
         {
-            case CarState.Idle:
-                break;
-            case CarState.Move:
-                break;
-            case CarState.Drift:
-                break;
-            case CarState.Air:
-                _barrelRoll.BarrelRollStart();
-                break;
+            _barrelRoll.BarrelRollStart();
         }
+
+        _onStateChanged.Invoke(oldState, newState);
     }
 
-    private void Exit()
+    public void Kill()
     {
-        switch (_currentState)
-        {
-            case CarState.Idle:
-                break;
-            case CarState.Move:
-                break;
-            case CarState.Drift:
-                break;
-            case CarState.Air:
-                break;
-        }
+        _respawn.Respawn(_waypointSelector);
+        _cameraTargetFollower.SnapToCar();
+        SwitchState(CarState.Idle);
     }
 }
-

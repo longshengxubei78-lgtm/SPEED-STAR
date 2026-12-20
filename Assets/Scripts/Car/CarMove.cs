@@ -27,10 +27,10 @@ public class CarMove
 
 
     // 通常走行
-    public void DriveUpdate(InputInfo input, GroundInfo groundInfo)
+    public void DriveUpdate(InputInfo input, GroundInfo groundInfo, float driveMultiplier = 1f)
     {
         CheckGround(groundInfo.groundNormal);
-        Accelerate(input.vertical);
+        Accelerate(input.vertical > 0f ? input.vertical * driveMultiplier : input.vertical);
         if (input.vertical != 0 || input.horizontal != 0)
         {
             Turn(input.horizontal, 1f);
@@ -62,15 +62,16 @@ public class CarMove
         _groundNormal = Vector3.Slerp(_groundNormal, targetNormal, 0.2f);
     }
 
+    public static float GetDriveForce(CarMoveParameters parameters, float speed)
+    {
+        // 速度が上がるほど加速を弱める
+        return speed / parameters.MaxSpeed > 0.5f ? parameters.DriveForce * 0.7f : parameters.DriveForce;
+    }
+
     private void Accelerate(float input)
     {
-        float force = _uphillDeceleration.CalculateDecelerationRate(_transform) * _parameters.DriveForce * input;
-
-        // 速度が上がるほど加速を弱める
-        if (_rigidbody.linearVelocity.magnitude / _parameters.MaxSpeed > 0.5f)
-        {
-            force *= 0.7f;
-        }
+        float force = _uphillDeceleration.CalculateDecelerationRate(_transform)
+            * GetDriveForce(_parameters, _rigidbody.linearVelocity.magnitude) * input;
 
         Vector3 direction = Vector3.ProjectOnPlane(_transform.forward, _groundNormal).normalized;
         _rigidbody.AddForce(direction * force);
@@ -78,6 +79,12 @@ public class CarMove
 
     private void Turn(float horizontal, float multiplier)
     {
+        // 低速時は旋回しない
+        if (_rigidbody.linearVelocity.magnitude <= _parameters.MinTurnSpeed)
+        {
+            return;
+        }
+
         float angle = horizontal * _parameters.TurnSpeed * Time.fixedDeltaTime * multiplier;
         _rigidbody.MoveRotation(_rigidbody.rotation * Quaternion.Euler(0f, angle, 0f));
     }

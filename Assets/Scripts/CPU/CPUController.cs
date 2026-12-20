@@ -1,8 +1,5 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
-using XqLua;
-
-public class CPUController : MonoBehaviour
+public class CPUController : MonoBehaviour, IKillable
 {
     public CarState _currentState = CarState.Idle;
 
@@ -10,6 +7,8 @@ public class CPUController : MonoBehaviour
     [SerializeField] private LayerMask _roadLayer = default;
     [SerializeField] private LayerMask _wallLayer = default;
     [SerializeField] private CarMoveParameters _moveParameters = default;
+    [SerializeField] private BarrelRollParameters _barrelRollParameters = default;
+    [SerializeField] private Rigidbody _playerRigidBody = default;
 
     private CPUDrivingController _drivingController;
     private CarMove _driver;
@@ -22,21 +21,24 @@ public class CPUController : MonoBehaviour
     [SerializeField] private float _hoverHeight = 0.45f;
     private BarrelRoll _barrelRoll = default;
     [SerializeField] private CPUData _cpuData = default;
-    [SerializeField] private WayPointNode _currentWayPoint = default;
-
+    [SerializeField] private WayPointNode _firstWayPoint = default;
+    private NextWaypointSelector _waypointSelector = default;
+    public WayPointNode CurrentWayPoint => _waypointSelector.CurrentWayPoint;
+    private CarRespawn _respawn;
     private void Awake()
     {
-        _drivingController = new CPUDrivingController(transform, _myRigidbody, _moveParameters, _cpuData, _currentWayPoint, _wallLayer);
+        _respawn = new CarRespawn(_myRigidbody);
+        _waypointSelector = new NextWaypointSelector(_firstWayPoint, allowPassedWaypoint: true);
+        _drivingController = new CPUDrivingController(transform, _myRigidbody, _moveParameters, _cpuData, _waypointSelector, _wallLayer, _playerRigidBody);
         _groundDetector = new GroundDetector(transform, _roadLayer);
         _driver = new CarMove(_myRigidbody, transform, _moveParameters);
         _hover = new CarHover(_myRigidbody, transform, _hoverAnchors, _roadLayer, _hoverHeight);
-        _barrelRoll = new BarrelRoll(_myRigidbody, _groundDetector.GetGroundInfo());
+        _barrelRoll = new BarrelRoll(_myRigidbody, _barrelRollParameters);
     }
-    public void FixedTick()
+    public void FixedTick(float playerGap, int gridIndex)
     {
         GroundInfo groundInfo = _groundDetector.GetGroundInfo();
-        InputInfo inputInfo = _drivingController.GetInputInfo();
-
+        InputInfo inputInfo = _drivingController.GetInputInfo(playerGap, gridIndex);
         FixedTick(groundInfo, inputInfo);
     }
 
@@ -92,15 +94,18 @@ public class CPUController : MonoBehaviour
 
             case CarState.Move:
                 _hover.FixedUpdate();
-                _driver.DriveUpdate(inputInfo, groundInfo);
+                _driver.DriveUpdate(inputInfo, groundInfo, _drivingController.DriveMultiplier);
+                _waypointSelector.UpdateCurrentWayPoint(transform);
                 break;
 
             case CarState.Drift:
                 _hover.FixedUpdate();
                 _driver.DriftUpdate(inputInfo, groundInfo);
+                _waypointSelector.UpdateCurrentWayPoint(transform);
                 break;
 
             case CarState.Air:
+                _barrelRoll.FixedTick();
                 break;
         }
     }
@@ -138,7 +143,15 @@ public class CPUController : MonoBehaviour
             case CarState.Drift:
                 break;
             case CarState.Air:
+                //着地時のWayPointを更新
+                _waypointSelector.FindLandingWaypoint(transform);
                 break;
         }
+    }
+    public void Kill()
+    {
+        WayPointNode node = _waypointSelector.FindLandingWaypoint(transform);
+        _respawn.Respawn(_waypointSelector);
+        SwitchState(CarState.Idle);
     }
 }

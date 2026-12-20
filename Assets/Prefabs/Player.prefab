@@ -1247,7 +1247,6 @@ GameObject:
   - component: {fileID: 3237401256895037648}
   - component: {fileID: 4631070533075005456}
   - component: {fileID: 5035508390296569631}
-  - component: {fileID: 1871520298397911769}
   m_Layer: 8
   m_Name: Player
   m_TagString: Player
@@ -1373,13 +1372,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5d90f3b9c19e9db44b097009ed4a8602, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _currentState: 0
   _myRigidbody: {fileID: 5736454674762857173}
-  playerInput: {fileID: 3237401256895037648}
+  _playerInput: {fileID: 3237401256895037648}
+  _cameraTarget: {fileID: 0}
+  _firstWayPoint: {fileID: 0}
   _roadLayer:
     serializedVersion: 2
     m_Bits: 128
   _moveParameters: {fileID: 11400000, guid: dba7e3faf7f7420499fb40de1f7495ea, type: 2}
+  _barrelRollParameters: {fileID: 11400000, guid: 21d316eab9564b93bcd11fae44d82c59, type: 2}
   _hoverAnchors:
   - {fileID: 3391707605614723826}
   - {fileID: 8972923398585723496}
@@ -1450,22 +1451,8 @@ MonoBehaviour:
   _cameraShake: {fileID: 4631070533075005456}
   _speedThreshold: 20
   _maxSpeedForFullShake: 80
---- !u!114 &1871520298397911769
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 799239341344353166}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 93048da8ea56dc04091b310810d1074e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CarSpinAction
-  _playerInput: {fileID: 3237401256895037648}
-  _myRigidbody: {fileID: 5736454674762857173}
-  _spinInputWindow: 0.5
-  _spinDuration: 0.6
+  _maxCameraShakeValue: 0.16
+  _fieldOfViewBoost: 6
 --- !u!1 &806691828015553968
 GameObject:
   m_ObjectHideFlags: 0

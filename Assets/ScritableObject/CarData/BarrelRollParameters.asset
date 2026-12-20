@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b828658fd72646688ed4c4c9ff00f23e, type: 3}
+  m_Name: BarrelRollParameters
+  m_EditorClassIdentifier: Assembly-CSharp::BarrelRollParameters
+  _thresholdDegPerSec: 45
+  _graceSeconds: 0.15
+  _kickDeltaSpeed: 8
+  _targetRollSpeed: 11
+  _peakRollSpeed: 12
+  _finishRollSpeed: 12
+  _accelerationEnd: 0.35
+  _brakingStart: 0.85
+  _rollSpeedGain: 20
+  _axisStabilityGain: 3
+  _recoveryGain: 100
+  _recoveryDamping: 9
+  _alignmentToleranceDeg: 1
+  _rollRateTolerance: 0.02
+  _minProjectedUpLength: 0.99
+  _predictLanding: 1
+  _roadMask:
+    serializedVersion: 2
+    m_Bits: 128
+  _landingHeight: 2
+  _recoveryTime: 0.15
