@@ -15,18 +15,18 @@ MonoBehaviour:
   _thresholdDegPerSec: 45
   _graceSeconds: 0.15
   _kickDeltaSpeed: 8
-  _targetRollSpeed: 11
-  _peakRollSpeed: 12
-  _finishRollSpeed: 12
+  _targetRollSpeed: 7.5
+  _peakRollSpeed: 9
+  _finishRollSpeed: 3
   _accelerationEnd: 0.35
-  _brakingStart: 0.85
-  _rollSpeedGain: 20
-  _axisStabilityGain: 3
-  _recoveryGain: 100
-  _recoveryDamping: 9
+  _brakingStart: 0.771
+  _rollSpeedGain: 15
+  _axisStabilityGain: 2
+  _recoveryGain: 14
+  _recoveryDamping: 6
   _alignmentToleranceDeg: 1
-  _rollRateTolerance: 0.02
-  _minProjectedUpLength: 0.99
+  _rollRateTolerance: 1
+  _minProjectedUpLength: 0.813
   _predictLanding: 1
   _roadMask:
     serializedVersion: 2
