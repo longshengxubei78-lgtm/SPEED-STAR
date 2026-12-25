@@ -17,7 +17,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &3258849315160274075
 Transform:
   m_ObjectHideFlags: 0
@@ -137,7 +137,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2841817812695251019}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 63c59d52af27b4546ae488117bd7ad0e, type: 3}
   m_Name: 
@@ -203,7 +203,7 @@ MonoBehaviour:
     pitch: 0.81
     loop: 1
   - key: Accel
-    clip: {fileID: 8300000, guid: 7c687082c549b7d49b3f46a52cf9bb95, type: 3}
+    clip: {fileID: 8300000, guid: 3b1734661591e2b4f9a41d5057c7fff3, type: 3}
     type: 0
     volume: 0.45
     pitch: 1
@@ -217,7 +217,13 @@ MonoBehaviour:
   - key: Idle
     clip: {fileID: 8300000, guid: f19203f0923d08f4287c644a1b55d205, type: 3}
     type: 0
-    volume: 1
+    volume: 0.24
+    pitch: 1
+    loop: 1
+  - key: Drift
+    clip: {fileID: 8300000, guid: bd9566abdbf08834281bfb4ea8b92a5d, type: 3}
+    type: 0
+    volume: 0.7
     pitch: 1
     loop: 1
 --- !u!1 &7989947186128167919

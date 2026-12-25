@@ -17,7 +17,7 @@ public class CarHover
     {
         _rb = rb;
         _transform = myTransform;
-        _anchors = anchors ?? System.Array.Empty<Transform>();
+        _anchors = anchors;
         _roadLayer = roadLayer;
 
 

@@ -28,6 +28,10 @@ public class CarController : MonoBehaviour, IKillable
     [SerializeField] private CarMoveParameters _moveParameters = default;
     [SerializeField] private BarrelRollParameters _barrelRollParameters = default;
 
+    [Header("CPU Driver（ゴール後の自動運転）")]
+    [SerializeField] private CPUData _cpuData = default;
+    [SerializeField] private LayerMask _wallLayer = default;
+
     [Header("ホバー")]
     [SerializeField] private Transform[] _hoverAnchors = default; // 4隅を割り当てる
     [SerializeField] private float _hoverHeight = 0.45f;
@@ -43,12 +47,14 @@ public class CarController : MonoBehaviour, IKillable
     private CarRespawn _respawn;
     private CameraTargetFollower _cameraTargetFollower;
 
+    private CPUDrivingController _cpuDrivingController;
     private CarState _currentState = CarState.Idle;
     private float _lastHorizontalInput;
     private readonly Publisher<CarState, CarState> _onStateChanged = new Publisher<CarState, CarState>();
 
     public CarState CurrentState => _currentState;
     public IPublisher<CarState, CarState> OnStateChanged => _onStateChanged;
+    public float Throttle { get; private set; }
     public float CurrentSpeed => _myRigidbody.linearVelocity.magnitude;
     public float MaxSpeed => _moveParameters.MaxSpeed;
 
@@ -65,12 +71,39 @@ public class CarController : MonoBehaviour, IKillable
         _cameraTargetFollower.SnapToCar();
     }
 
-    // フックが必要になったらステートパターンを検討
-    public void FixedTick()
+    public void FixedTick(bool autoDrive = false)
     {
+        bool isAutoDriving = _cpuDrivingController != null;
+        if (autoDrive != isAutoDriving)
+        {
+            SetAutoDrive(autoDrive);
+        }
+
         GroundInfo ground = _groundDetector.GetGroundInfo();
-        InputInfo input = _inputReader.GetInputInfo();
+        InputInfo input;
+        if (autoDrive)
+        {
+            if (_currentState == CarState.Air && ground.isGrounded)
+            {
+                _waypointSelector.FindLandingWaypoint(transform);
+            }
+
+            input = _cpuDrivingController.GetInputInfo(playerGap: 0f, gridIndex: 1);
+        }
+        else
+        {
+            input = _inputReader.GetInputInfo();
+        }
+
         _lastHorizontalInput = input.horizontal;
+        if (input.vertical > InputThreshold)
+        {
+            Throttle = Mathf.Clamp01(input.vertical);
+        }
+        else
+        {
+            Throttle = 0f;
+        }
 
         CarState next = EvaluateNextState(ground, input, CurrentSpeed);
         if (next != _currentState)
@@ -79,6 +112,23 @@ public class CarController : MonoBehaviour, IKillable
         }
 
         UpdateMovement(ground, input);
+    }
+
+    private void SetAutoDrive(bool autoDrive)
+    {
+        // 車体の位置と速度を保ち、切り替え前の目標地点から走行を続ける。
+        _waypointSelector = new NextWaypointSelector(CurrentWayPoint, allowPassedWaypoint: autoDrive);
+        if (autoDrive)
+        {
+            // 自車を追走対象にしないよう、プレイヤー参照は渡さない。
+            _cpuDrivingController = new CPUDrivingController(
+                transform, _myRigidbody, _moveParameters, _cpuData,
+                _waypointSelector, _wallLayer, playerRigidBody: null);
+        }
+        else
+        {
+            _cpuDrivingController = null;
+        }
     }
 
     // カメラは描画フレームごとに動かす
@@ -152,6 +202,7 @@ public class CarController : MonoBehaviour, IKillable
 
     public void Kill()
     {
+        Throttle = 0f;
         _respawn.Respawn(_waypointSelector);
         _cameraTargetFollower.SnapToCar();
         SwitchState(CarState.Idle);

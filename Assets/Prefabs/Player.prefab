@@ -1381,6 +1381,10 @@ MonoBehaviour:
     m_Bits: 128
   _moveParameters: {fileID: 11400000, guid: dba7e3faf7f7420499fb40de1f7495ea, type: 2}
   _barrelRollParameters: {fileID: 11400000, guid: 21d316eab9564b93bcd11fae44d82c59, type: 2}
+  _cpuData: {fileID: 11400000, guid: 8562d1bcca1bcfd4e81389a5c877df5c, type: 2}
+  _wallLayer:
+    serializedVersion: 2
+    m_Bits: 64
   _hoverAnchors:
   - {fileID: 3391707605614723826}
   - {fileID: 8972923398585723496}

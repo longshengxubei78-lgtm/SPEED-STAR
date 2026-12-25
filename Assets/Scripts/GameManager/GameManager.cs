@@ -17,22 +17,21 @@ public class GameManager : MonoBehaviour
 
     private void FixedUpdate()
     {
-        switch (_raceFlowManager._currentPhase)
+        RacePhase phase = _raceFlowManager._currentPhase;
+        if (phase == RacePhase.Ready)
         {
-            case RacePhase.Ready:
-                break;
-            case RacePhase.Racing:
-                _carController.FixedTick();
-                _playerDistance = _course.Measure(_carController.transform.position, _playerDistance);
-                for (int i = 0; i < _cpuController.Length; i++)
-                {
-                    CPUController cpu = _cpuController[i];
-                    _cpuDistances[i] = _course.Measure(cpu.transform.position, _cpuDistances[i]);
-                    cpu.FixedTick(_playerDistance - _cpuDistances[i], i);
-                }
-                break;
-            case RacePhase.Finished:
-                break;
+            return;
+        }
+
+        // リザルト表示中も全車の走行とホバーを更新する。
+        bool autoDrive = phase == RacePhase.Finished;
+        _carController.FixedTick(autoDrive);
+        _playerDistance = _course.Measure(_carController.transform.position, _playerDistance);
+        for (int i = 0; i < _cpuController.Length; i++)
+        {
+            CPUController cpu = _cpuController[i];
+            _cpuDistances[i] = _course.Measure(cpu.transform.position, _cpuDistances[i]);
+            cpu.FixedTick(_playerDistance - _cpuDistances[i], i);
         }
     }
 }

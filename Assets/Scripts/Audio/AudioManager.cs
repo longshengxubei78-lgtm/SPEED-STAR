@@ -128,6 +128,19 @@ public class AudioManager : MonoBehaviour
         return IsCurrent(handle) && seSlots[handle.SlotIndex].Source.isPlaying;
     }
 
+    // 再生位置を保ったまま、同じループの音量とピッチだけを変える。
+    public bool TryUpdateLoopSE(SEHandle handle, float volume, float pitch)
+    {
+        if (!IsPlayingSE(handle)) return false;
+
+        AudioSource source = seSlots[handle.SlotIndex].Source;
+        if (!source.loop) return false;
+
+        source.volume = volume * seVolume * masterVolume;
+        source.pitch = pitch;
+        return true;
+    }
+
     /// <summary>Handleが指すSEを止める（すでに終わっている・上書きされている場合は何もしない）</summary>
     public void StopSE(SEHandle handle)
     {

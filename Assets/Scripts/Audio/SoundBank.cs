@@ -158,16 +158,32 @@ public class SoundBank : MonoBehaviour
         }
     }
 
-    private void PlayLoopSE(SoundEntry entry)
+    /// <summary>登録値に倍率を掛けてループSEを再生・調整する。音量が0になれば解放する。</summary>
+    public void SetLoop(string key, float volumeScale, float pitchScale = 1f)
     {
-        // すでに鳴っているなら重ねて鳴らさない
-        if (loopHandles.TryGetValue(entry, out SEHandle current)
-            && AudioManager.Instance.IsPlayingSE(current))
+        if (!isActiveAndEnabled || !table.TryGetValue(key, out SoundEntry entry)) return;
+        if (entry.type != SoundType.SE || !entry.loop) return;
+
+        if (volumeScale <= 0f || entry.clip == null)
         {
+            StopLoop(entry);
             return;
         }
 
-        loopHandles[entry] = AudioManager.Instance.PlaySE(entry.clip, entry.volume, entry.pitch, true);
+        PlayLoopSE(entry, Mathf.Clamp01(volumeScale), pitchScale);
+    }
+
+    private void PlayLoopSE(SoundEntry entry, float volumeScale = 1f, float pitchScale = 1f)
+    {
+        AudioManager manager = AudioManager.Instance;
+        if (manager == null) return;
+
+        float volume = entry.volume * volumeScale;
+        float pitch = Mathf.Clamp(entry.pitch * pitchScale, 0.1f, 3f);
+        if (loopHandles.TryGetValue(entry, out SEHandle current)
+            && manager.TryUpdateLoopSE(current, volume, pitch)) return;
+
+        loopHandles[entry] = manager.PlaySE(entry.clip, volume, pitch, true);
     }
 
     private void StopLoop(SoundEntry entry)

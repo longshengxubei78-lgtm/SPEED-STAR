@@ -12,9 +12,12 @@ public class GoalArea : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        CPUController cpu =　other.GetComponentInParent<CPUController>();
+        if (_raceFlowManager._currentPhase != RacePhase.Racing)
+        {
+            return;
+        }
 
-        
+        CPUController cpu = other.GetComponentInParent<CPUController>();
         if (cpu != null && cpu.CurrentWayPoint == _goalNode)
         {
             if (_finishedCPUs.Add(cpu))

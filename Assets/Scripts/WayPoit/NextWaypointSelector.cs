@@ -2,8 +2,8 @@ using UnityEngine;
 
 public class NextWaypointSelector
 {
-    private const float ReachDistance = 20f;
-    private const float LandingSearchRadius = 30f;
+    private const float ReachDistance = 50f;
+    private const float LandingSearchRadius = 300f;
     private const int MaxHits = 16;
 
     private readonly Collider[] _hitBuffer = new Collider[MaxHits];
@@ -24,7 +24,10 @@ public class NextWaypointSelector
     }
     public WayPointNode UpdateCurrentWayPoint(Transform carTransform)
     {
-        if (_currentWayPoint == null) return null;
+        if (_currentWayPoint == null) 
+        {
+            return null;
+        }
 
         float sqrDistance = FlatSqrDistance(carTransform.position, _currentWayPoint.transform.position);
         if (sqrDistance < ReachDistance * ReachDistance ||
@@ -44,11 +47,15 @@ public class NextWaypointSelector
     private bool HasPassedWaypoint(Vector3 position)
     {
         WayPointNode next = _currentWayPoint.CenterNext;
-        if (next == null) return false;
+        if (next == null)
+        {
+            return false;
+        }
 
         Vector3 current = _currentWayPoint.transform.position;
         Vector3 forward = next.transform.position - current;
         forward.y = 0f;
+
         return Vector3.Dot(position - current, forward) > 0f;
     }
 
